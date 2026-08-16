@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+    <main class="main-content">
+      <div class="page-header"><h1>⚙️ Settings</h1></div>
+      <div class="page-body" style="max-width:640px">
+
+        <!-- Profile -->
+        <div class="card mb-3">
+          <h3 class="mb-3">👤 Profile</h3>
+          <div id="profile-info">
+            <div class="form-group">
+              <label class="form-label">Name</label>
+              <input type="text" id="profile-name" class="form-input" readonly />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="profile-email" class="form-input" readonly />
+            </div>
+          </div>
+        </div>
+
+        <!-- Firebase Config -->
+        <div class="card mb-3">
+          <h3 class="mb-2">🔥 Firebase Configuration</h3>
+          <p class="text-sm mb-3">Configure your Firebase project for authentication. This is stored in your browser only.</p>
+          <div class="form-group">
+            <label class="form-label">Firebase API Key</label>
+            <input type="text" id="fb-api-key" class="form-input" placeholder="AIzaSy..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Auth Domain</label>
+            <input type="text" id="fb-auth-domain" class="form-input" placeholder="your-project.firebaseapp.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project ID</label>
+            <input type="text" id="fb-project-id" class="form-input" placeholder="your-project-id" />
+          </div>
+          <button class="btn btn-primary" onclick="saveFirebaseConfig()">Save Firebase Config</button>
+          <div class="alert alert-info mt-2" style="font-size:.8rem">
+            💡 After saving, the login/register pages will use this configuration automatically.
+          </div>
+        </div>
+
+        <!-- App Info -->
+        <div class="card mb-3">
+          <h3 class="mb-2">ℹ️ About</h3>
+          <div style="font-size:.875rem;color:var(--text-2);line-height:1.8">
+            <p><strong>AI Study Buddy</strong> — AI-Powered Learning Assistant</p>
+            <p>RAG Pipeline: Document → Chunk → Embed → FAISS → Retrieve → LLM → Answer</p>
+            <p>Embedding Model: all-MiniLM-L6-v2</p>
+            <p>LLM: Google Gemini 1.5 Flash</p>
+            <p>Vector Store: FAISS (IndexFlatIP)</p>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card" style="border-color:var(--danger)">
+          <h3 class="mb-2" style="color:var(--danger)">⚠️ Danger Zone</h3>
+          <button class="btn btn-danger" onclick="handleLogout()">Sign Out</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('settings');
+      initMobileSidebar();
+      const user = Auth.getUser();
+      document.getElementById('profile-name').value = user?.name || '';
+      document.getElementById('profile-email').value = user?.email || '';
+    });
+
+    const savedConfig = JSON.parse(localStorage.getItem('firebase_config') || '{}');
+    document.getElementById('fb-api-key').value = savedConfig.apiKey || '';
+    document.getElementById('fb-auth-domain').value = savedConfig.authDomain || '';
+    document.getElementById('fb-project-id').value = savedConfig.projectId || '';
+
+    function saveFirebaseConfig() {
+      const config = {
+        apiKey: document.getElementById('fb-api-key').value.trim(),
+        authDomain: document.getElementById('fb-auth-domain').value.trim(),
+        projectId: document.getElementById('fb-project-id').value.trim(),
+      };
+      localStorage.setItem('firebase_config', JSON.stringify(config));
+      showToast('Firebase config saved! It will be used on next login.', 'success');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progress — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .topic-bar { margin-bottom: .875rem; }
+    .topic-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; font-size: .875rem; }
+    .topic-bar-label { font-weight: 500; }
+    .topic-bar-pct { font-weight: 700; }
+    .perf-level { display: inline-block; padding: .15rem .5rem; border-radius: 999px; font-size: .7rem; font-weight: 600; margin-left: .4rem; }
+    .perf-strong { background: #d1fae5; color: #065f46; }
+    .perf-good { background: #dbeafe; color: #1e40af; }
+    .perf-practice { background: #fef3c7; color: #92400e; }
+    .perf-revision { background: #fee2e2; color: #991b1b; }
+    .quiz-history-item { display: flex; align-items: center; gap: 1rem; padding: .875rem; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: .5rem; }
+    .quiz-score-badge { width: 52px; height: 52px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: .75rem; flex-shrink: 0; }
+    .rec-item { display: flex; gap: .75rem; padding: .875rem; background: var(--surface-2); border-radius: var(--radius-sm); margin-bottom: .5rem; }
+    .rec-icon { font-size: 1.25rem; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <h1>📊 Progress</h1>
+        <button class="btn btn-secondary btn-sm" onclick="loadProgress()">↻ Refresh</button>
+      </div>
+      <div class="page-body">
+
+        <!-- Stats -->
+        <div class="grid-4 mb-3">
+          <div class="stat-card">
+            <div class="stat-icon purple">📚</div>
+            <div><div class="stat-value" id="p-docs">—</div><div class="stat-label">Documents</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">✏️</div>
+            <div><div class="stat-value" id="p-quizzes">—</div><div class="stat-label">Quizzes</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">📈</div>
+            <div><div class="stat-value" id="p-accuracy">—</div><div class="stat-label">Avg. Accuracy</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🃏</div>
+            <div><div class="stat-value" id="p-flashcards">—</div><div class="stat-label">Flashcard Sets</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Topic Performance -->
+          <div class="card">
+            <h3 class="mb-3">📈 Topic Performance</h3>
+            <div id="topic-performance">
+              <div class="empty-state" style="padding:1.5rem">
+                <div>📊</div>
+                <p class="text-sm">Take quizzes to see your topic performance.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Recommendations -->
+          <div class="card">
+            <h3 class="mb-3">🎯 AI Recommendations</h3>
+            <div id="recommendations-text">
+              <div class="empty-state" style="padding:1.5rem">
+                <div>🤖</div>
+                <p class="text-sm">Loading recommendations...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz History -->
+        <div class="card mt-3">
+          <h3 class="mb-3">📋 Quiz History</h3>
+          <div id="quiz-history">
+            <div class="empty-state" style="padding:1.5rem">
+              <div>✏️</div>
+              <p class="text-sm">No quizzes taken yet. <a href="quiz.html" style="color:var(--primary)">Start a quiz</a></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('progress');
+      initMobileSidebar();
+      loadProgress();
+      loadRecommendations();
+    });
+
+    function perfClass(acc) {
+      if (acc >= 85) return ['strong', 'perf-strong', 'Strong'];
+      if (acc >= 70) return ['good', 'perf-good', 'Good'];
+      if (acc >= 50) return ['practice', 'perf-practice', 'Practice'];
+      return ['revision', 'perf-revision', 'Revision'];
+    }
+
+    function perfColor(acc) {
+      if (acc >= 85) return 'var(--success)';
+      if (acc >= 70) return 'var(--secondary)';
+      if (acc >= 50) return 'var(--warning)';
+      return 'var(--danger)';
+    }
+
+    async function loadProgress() {
+      const data = await API.get('/progress');
+      if (!data?.success) { showToast('Failed to load progress.', 'error'); return; }
+      const p = data.progress;
+
+      document.getElementById('p-docs').textContent = p.total_documents ?? 0;
+      document.getElementById('p-quizzes').textContent = p.total_quizzes ?? 0;
+      document.getElementById('p-accuracy').textContent = p.average_accuracy ? `${p.average_accuracy}%` : '—';
+      document.getElementById('p-flashcards').textContent = p.total_flashcard_sets ?? 0;
+
+      // Topic performance
+      const topicPerf = p.topic_performance || {};
+      if (Object.keys(topicPerf).length) {
+        const sorted = Object.entries(topicPerf).sort((a, b) => b[1] - a[1]);
+        document.getElementById('topic-performance').innerHTML = sorted.map(([topic, acc]) => {
+          const [, cls, label] = perfClass(acc);
+          return `<div class="topic-bar">
+            <div class="topic-bar-header">
+              <span class="topic-bar-label">${topic} <span class="perf-level ${cls}">${label}</span></span>
+              <span class="topic-bar-pct" style="color:${perfColor(acc)}">${acc}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${acc}%;background:${perfColor(acc)}"></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Quiz history
+      if (p.recent_quizzes?.length) {
+        document.getElementById('quiz-history').innerHTML = p.recent_quizzes.map(q => {
+          const color = perfColor(q.accuracy);
+          return `<div class="quiz-history-item">
+            <div class="quiz-score-badge" style="background:${color}22;border:2px solid ${color};color:${color}">
+              <div>${q.score}/${q.total_questions}</div>
+              <div>${q.accuracy}%</div>
+            </div>
+            <div style="flex:1">
+              <div class="font-bold text-sm">${q.topic}</div>
+              <div class="text-xs text-muted">${q.difficulty} · ${new Date(q.created_at).toLocaleDateString()}</div>
+              <div class="text-xs mt-1" style="color:${color}">${q.recommendation || ''}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="retakeQuiz('${q.topic}')">Retake</button>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    async function loadRecommendations() {
+      const data = await API.get('/progress/recommendations');
+      if (!data?.success) return;
+
+      const container = document.getElementById('recommendations-text');
+      if (data.weak_topics?.length) {
+        const weakHTML = data.weak_topics.map(t =>
+          `<div class="rec-item"><div class="rec-icon">⚠️</div><div><strong>${t}</strong> needs more revision</div></div>`
+        ).join('');
+        container.innerHTML = weakHTML + `<div style="margin-top:.75rem;font-size:.875rem;line-height:1.7;color:var(--text-2)">${renderMarkdown(data.recommendations)}</div>`;
+      } else {
+        container.innerHTML = `<div style="font-size:.875rem;line-height:1.7;color:var(--text-2)">${renderMarkdown(data.recommendations)}</div>`;
+      }
+    }
+
+    function retakeQuiz(topic) {
+      sessionStorage.setItem('quiz_topic', topic);
+      window.location.href = 'quiz.html';
+    }
+  </script>
+</body>
+</html>

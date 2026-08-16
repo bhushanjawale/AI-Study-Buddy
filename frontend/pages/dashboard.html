@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      color: white;
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .welcome-banner h2 { color: white; font-size: 1.4rem; }
+    .welcome-banner p { color: rgba(255,255,255,.85); margin-top: .25rem; }
+    .welcome-emoji { font-size: 3rem; }
+    .section-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+    .doc-item { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: var(--radius-sm); transition: background var(--transition); }
+    .doc-item:hover { background: var(--surface-2); }
+    .doc-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .doc-icon.pdf { background: #fee2e2; }
+    .doc-icon.txt { background: #dbeafe; }
+    .doc-icon.docx { background: #d1fae5; }
+    .doc-icon.pptx { background: #ffedd5; }
+    .weak-topic-item { display: flex; align-items: center; justify-content: space-between; padding: .6rem .75rem; background: #fff7ed; border-radius: var(--radius-sm); margin-bottom: .5rem; border-left: 3px solid var(--warning); }
+    .quick-action { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.25rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: all var(--transition); text-align: center; }
+    .quick-action:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .quick-action .qa-icon { font-size: 1.75rem; }
+    .quick-action span { font-size: .8rem; font-weight: 500; color: var(--text-2); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <button class="btn btn-primary btn-sm" onclick="window.location.href='notes.html'">
+          + Upload Notes
+        </button>
+      </div>
+
+      <div class="page-body">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <div>
+            <h2 id="welcome-msg">Welcome back! 👋</h2>
+            <p>Ready to continue your learning journey?</p>
+          </div>
+          <div class="welcome-emoji">🎓</div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid-4 mb-3" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">📚</div>
+            <div><div class="stat-value" id="stat-docs">—</div><div class="stat-label">Documents</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">✏️</div>
+            <div><div class="stat-value" id="stat-quizzes">—</div><div class="stat-label">Quizzes Taken</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">📈</div>
+            <div><div class="stat-value" id="stat-accuracy">—</div><div class="stat-label">Avg. Accuracy</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🃏</div>
+            <div><div class="stat-value" id="stat-flashcards">—</div><div class="stat-label">Flashcard Sets</div></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-title">⚡ Quick Actions</div>
+        <div class="grid-4 mb-3">
+          <div class="quick-action" onclick="window.location.href='tutor.html'">
+            <div class="qa-icon">🤖</div><span>Ask AI Tutor</span>
+          </div>
+          <div class="quick-action" onclick="window.location.href='notes.html'">
+            <div class="qa-icon">📤</div><span>Upload Notes</span>
+          </div>
+          <div class="quick-action" onclick="window.location.href='quiz.html'">
+            <div class="qa-icon">✏️</div><span>Take a Quiz</span>
+          </div>
+          <div class="quick-action" onclick="window.location.href='flashcards.html'">
+            <div class="qa-icon">🃏</div><span>Flashcards</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Recent Documents -->
+          <div class="card">
+            <div class="section-title">📄 Recent Documents</div>
+            <div id="recent-docs">
+              <div class="empty-state" style="padding:1.5rem">
+                <div>📂</div>
+                <p class="text-sm">No documents yet. <a href="notes.html" style="color:var(--primary)">Upload your first notes</a></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weak Topics & Recommendations -->
+          <div class="card">
+            <div class="section-title">🎯 Study Recommendations</div>
+            <div id="recommendations">
+              <div class="empty-state" style="padding:1.5rem">
+                <div>📊</div>
+                <p class="text-sm">Take a quiz to get personalized recommendations.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Quiz Results -->
+        <div class="card mt-3">
+          <div class="section-title">📊 Recent Quiz Performance</div>
+          <div id="recent-quizzes">
+            <div class="empty-state" style="padding:1.5rem">
+              <div>✏️</div>
+              <p class="text-sm">No quizzes taken yet. <a href="quiz.html" style="color:var(--primary)">Start a quiz</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    // Verify session then render page
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      const user = Auth.getUser();
+      document.getElementById('welcome-msg').textContent = `Welcome back, ${user?.name?.split(' ')[0] || 'Student'}!`;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('dashboard');
+      initMobileSidebar();
+      loadDashboard();
+    });
+
+    async function loadDashboard() {
+      const progress = await API.get('/progress');
+      if (!progress?.success) return;
+
+      const p = progress.progress;
+      document.getElementById('stat-docs').textContent = p.total_documents ?? 0;
+      document.getElementById('stat-quizzes').textContent = p.total_quizzes ?? 0;
+      document.getElementById('stat-accuracy').textContent = p.average_accuracy ? `${p.average_accuracy}%` : '—';
+      document.getElementById('stat-flashcards').textContent = p.total_flashcard_sets ?? 0;
+
+      // Recent documents
+      if (p.recent_documents?.length) {
+        const icons = { pdf: '📕', txt: '📄', docx: '📝', pptx: '📊' };
+        document.getElementById('recent-docs').innerHTML = p.recent_documents.map(d => `
+          <div class="doc-item">
+            <div class="doc-icon ${d.file_type}">${icons[d.file_type] || '📄'}</div>
+            <div style="flex:1;min-width:0">
+              <div class="truncate text-sm font-bold">${d.filename}</div>
+              <div class="text-xs text-muted">${d.subject || d.file_type?.toUpperCase()} · ${new Date(d.upload_date).toLocaleDateString()}</div>
+            </div>
+            <span class="badge ${d.processing_status === 'ready' ? 'badge-success' : 'badge-warning'}">${d.processing_status}</span>
+          </div>
+        `).join('');
+      }
+
+      // Weak topics
+      if (p.weak_topics?.length) {
+        document.getElementById('recommendations').innerHTML = `
+          <div class="mb-2">
+            ${p.weak_topics.map(t => `
+              <div class="weak-topic-item">
+                <span class="text-sm font-bold">${t}</span>
+                <span class="badge badge-warning">Needs Review</span>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-primary btn-sm w-full" onclick="window.location.href='progress.html'">
+            View Full Analysis →
+          </button>
+        `;
+      }
+
+      // Recent quizzes
+      if (p.recent_quizzes?.length) {
+        document.getElementById('recent-quizzes').innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:.875rem">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border)">
+                  <th style="text-align:left;padding:.5rem;color:var(--text-3);font-weight:500">Topic</th>
+                  <th style="text-align:center;padding:.5rem;color:var(--text-3);font-weight:500">Score</th>
+                  <th style="text-align:center;padding:.5rem;color:var(--text-3);font-weight:500">Accuracy</th>
+                  <th style="text-align:left;padding:.5rem;color:var(--text-3);font-weight:500">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${p.recent_quizzes.map(q => `
+                  <tr style="border-bottom:1px solid var(--border)">
+                    <td style="padding:.5rem;font-weight:500">${q.topic}</td>
+                    <td style="padding:.5rem;text-align:center">${q.score}/${q.total_questions}</td>
+                    <td style="padding:.5rem;text-align:center">
+                      <span class="badge ${q.accuracy >= 70 ? 'badge-success' : 'badge-warning'}">${q.accuracy}%</span>
+                    </td>
+                    <td style="padding:.5rem;color:var(--text-3);font-size:.8rem">${new Date(q.created_at).toLocaleDateString()}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

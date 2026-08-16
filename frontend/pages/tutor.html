@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tutor — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .tutor-layout { display: flex; height: calc(100vh - 65px); overflow: hidden; }
+    .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .message { display: flex; gap: .75rem; max-width: 85%; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.assistant { align-self: flex-start; }
+    .msg-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .msg-avatar.user { background: var(--primary); color: white; }
+    .msg-avatar.assistant { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+    .msg-bubble { padding: .875rem 1rem; border-radius: 16px; font-size: .875rem; line-height: 1.6; }
+    .message.user .msg-bubble { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+    .message.assistant .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--text); }
+    .msg-actions { display: flex; gap: .4rem; margin-top: .5rem; flex-wrap: wrap; }
+    .msg-action-btn { padding: .3rem .7rem; border-radius: 999px; font-size: .75rem; font-weight: 500; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; transition: all var(--transition); }
+    .msg-action-btn:hover { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+    .typing-indicator { display: flex; gap: .3rem; align-items: center; padding: .875rem 1rem; }
+    .typing-dot { width: 8px; height: 8px; background: var(--text-3); border-radius: 50%; animation: bounce .8s infinite; }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+    .chat-input-area { padding: 1rem 1.5rem; border-top: 1px solid var(--border); background: var(--surface); }
+    .mode-selector { display: flex; gap: .4rem; margin-bottom: .75rem; flex-wrap: wrap; }
+    .mode-btn { padding: .3rem .75rem; border-radius: 999px; font-size: .75rem; font-weight: 500; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; transition: all var(--transition); }
+    .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .input-row { display: flex; gap: .75rem; align-items: flex-end; }
+    .chat-input { flex: 1; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 12px; font-size: .875rem; resize: none; outline: none; max-height: 120px; transition: border-color var(--transition); }
+    .chat-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.1); }
+    .send-btn { width: 44px; height: 44px; border-radius: 12px; background: var(--primary); color: white; border: none; font-size: 1.1rem; cursor: pointer; transition: background var(--transition); flex-shrink: 0; }
+    .send-btn:hover { background: var(--primary-dark); }
+    .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .chat-sidebar { width: 260px; border-left: 1px solid var(--border); background: var(--surface); padding: 1rem; overflow-y: auto; }
+    .chat-sidebar h4 { font-size: .875rem; margin-bottom: .75rem; color: var(--text-2); }
+    .doc-chip { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: .4rem; font-size: .8rem; cursor: pointer; transition: all var(--transition); }
+    .doc-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+    .empty-chat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-3); text-align: center; padding: 2rem; }
+    .empty-chat .big-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .suggestion-chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1rem; }
+    .suggestion-chip { padding: .4rem .875rem; border-radius: 999px; border: 1px solid var(--border); font-size: .8rem; cursor: pointer; background: var(--surface); transition: all var(--transition); }
+    .suggestion-chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <h1>🤖 AI Tutor</h1>
+        <div class="flex gap-1">
+          <button class="btn btn-secondary btn-sm" onclick="clearChat()">🗑 Clear Chat</button>
+        </div>
+      </div>
+
+      <div class="tutor-layout">
+        <div class="chat-area">
+          <div class="chat-messages" id="chat-messages">
+            <div class="empty-chat" id="empty-chat">
+              <div class="big-icon">🤖</div>
+              <h3>Ask me anything about your notes!</h3>
+              <p class="text-sm">I'll answer using your uploaded study materials.</p>
+              <div class="suggestion-chips">
+                <div class="suggestion-chip" onclick="sendSuggestion('What is supervised learning?')">What is supervised learning?</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Explain decision trees')">Explain decision trees</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('What is software testing?')">What is software testing?</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Explain Python lists vs tuples')">Python lists vs tuples</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="mode-selector">
+              <span style="font-size:.75rem;color:var(--text-3);align-self:center;margin-right:.25rem">Mode:</span>
+              <button class="mode-btn active" data-mode="normal" onclick="setMode(this)">Normal</button>
+              <button class="mode-btn" data-mode="simple" onclick="setMode(this)">Simple</button>
+              <button class="mode-btn" data-mode="exam" onclick="setMode(this)">Exam Mode</button>
+              <button class="mode-btn" data-mode="example" onclick="setMode(this)">Example</button>
+              <button class="mode-btn" data-mode="revision" onclick="setMode(this)">Revision</button>
+            </div>
+            <div class="input-row">
+              <textarea class="chat-input" id="chat-input" placeholder="Ask a question about your study material..." rows="1"
+                onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+              <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-sidebar">
+          <h4>📚 Your Documents</h4>
+          <div id="doc-list"><div class="text-xs text-muted">Loading...</div></div>
+          <div style="margin-top:1.5rem">
+            <h4>💡 Tips</h4>
+            <div style="font-size:.75rem;color:var(--text-2);line-height:1.7">
+              <p>• Ask specific questions for better answers</p>
+              <p>• Use <strong>Exam Mode</strong> for structured answers</p>
+              <p>• Click <strong>Quiz Me</strong> after any answer</p>
+              <p>• Sources are shown below each answer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('tutor');
+      initMobileSidebar();
+      loadDocuments();
+    });
+
+    let currentMode = 'normal';
+    let isLoading = false;
+
+    function setMode(btn) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMode = btn.dataset.mode;
+    }
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function sendSuggestion(text) {
+      document.getElementById('chat-input').value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const question = input.value.trim();
+      if (!question || isLoading) return;
+
+      document.getElementById('empty-chat')?.remove();
+      isLoading = true;
+      input.value = '';
+      input.style.height = 'auto';
+      document.getElementById('send-btn').disabled = true;
+
+      appendMessage('user', question);
+      const typingId = appendTyping();
+
+      const data = await API.post('/chat', { question, mode: currentMode });
+      removeTyping(typingId);
+      isLoading = false;
+      document.getElementById('send-btn').disabled = false;
+
+      if (data?.success) {
+        appendAssistantMessage(data.answer, data.sources, question);
+      } else {
+        appendMessage('assistant', data?.error || 'Something went wrong. Please try again.');
+      }
+    }
+
+    function appendMessage(role, text) {
+      const user = Auth.getUser();
+      const initials = (user?.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      div.innerHTML = `
+        <div class="msg-avatar ${role}">${role === 'user' ? initials : '🤖'}</div>
+        <div class="msg-bubble">${renderMarkdown(text)}</div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div;
+    }
+
+    function appendAssistantMessage(text, sources, originalQuestion) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'message assistant';
+      div.innerHTML = `
+        <div class="msg-avatar assistant">🤖</div>
+        <div>
+          <div class="msg-bubble">${renderMarkdown(text)}</div>
+          ${renderSources(sources)}
+          <div class="msg-actions">
+            <button class="msg-action-btn" onclick="followUp('Explain this more simply', '${escQ(originalQuestion)}')">🔤 Simpler</button>
+            <button class="msg-action-btn" onclick="followUp('Give a real-world example', '${escQ(originalQuestion)}')">💡 Example</button>
+            <button class="msg-action-btn" onclick="goToQuiz('${escQ(originalQuestion)}')">✏️ Quiz Me</button>
+            <button class="msg-action-btn" onclick="goToFlashcards('${escQ(originalQuestion)}')">🃏 Flashcards</button>
+            <button class="msg-action-btn" onclick="copyText(this)" data-text="${escQ(text)}">📋 Copy</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escQ(s) { return (s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;').slice(0, 100); }
+
+    function followUp(prefix, originalQ) {
+      document.getElementById('chat-input').value = `${prefix}: ${originalQ}`;
+      sendMessage();
+    }
+
+    function goToQuiz(topic) {
+      sessionStorage.setItem('quiz_topic', topic);
+      window.location.href = 'quiz.html';
+    }
+
+    function goToFlashcards(topic) {
+      sessionStorage.setItem('flashcard_topic', topic);
+      window.location.href = 'flashcards.html';
+    }
+
+    function copyText(btn) {
+      navigator.clipboard.writeText(btn.dataset.text).then(() => {
+        btn.textContent = '✅ Copied';
+        setTimeout(() => btn.textContent = '📋 Copy', 2000);
+      });
+    }
+
+    function appendTyping() {
+      const id = 'typing-' + Date.now();
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'message assistant';
+      div.id = id;
+      div.innerHTML = `
+        <div class="msg-avatar assistant">🤖</div>
+        <div class="msg-bubble">
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return id;
+    }
+
+    function removeTyping(id) {
+      document.getElementById(id)?.remove();
+    }
+
+    async function clearChat() {
+      if (!confirm('Clear chat history?')) return;
+      await API.post('/chat/clear', {});
+      document.getElementById('chat-messages').innerHTML = '';
+      showToast('Chat cleared', 'success');
+    }
+
+    async function loadDocuments() {
+      const data = await API.get('/documents');
+      const list = document.getElementById('doc-list');
+      if (!data?.success || !data.documents?.length) {
+        list.innerHTML = `<div class="text-xs text-muted">No documents yet. <a href="notes.html" style="color:var(--primary)">Upload notes</a></div>`;
+        return;
+      }
+      const icons = { pdf: '📕', txt: '📄', docx: '📝', pptx: '📊' };
+      list.innerHTML = data.documents.map(d => `
+        <div class="doc-chip">
+          <span>${icons[d.file_type] || '📄'}</span>
+          <span class="truncate">${d.filename}</span>
+        </div>
+      `).join('');
+    }
+
+    loadDocuments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Buddy</title>
+  <script>
+    // Redirect based on auth state
+    const token = localStorage.getItem('studybuddy_token');
+    if (token) {
+      window.location.href = '/pages/dashboard.html';
+    } else {
+      window.location.href = '/pages/login.html';
+    }
+  </script>
+</head>
+<body></body>
+</html>

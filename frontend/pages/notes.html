@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Notes — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--surface);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .upload-zone .upload-icon { font-size: 2.5rem; margin-bottom: .75rem; }
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: box-shadow var(--transition);
+    }
+    .doc-card:hover { box-shadow: var(--shadow-md); }
+    .doc-type-icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .doc-type-icon.pdf { background: #fee2e2; }
+    .doc-type-icon.txt { background: #dbeafe; }
+    .doc-type-icon.docx { background: #d1fae5; }
+    .doc-type-icon.pptx { background: #ffedd5; }
+    .summary-panel { background: var(--surface-2); border-radius: var(--radius); padding: 1.5rem; margin-top: 1rem; }
+    .summary-output { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-top: 1rem; font-size: .875rem; line-height: 1.7; max-height: 400px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <h1>📚 My Notes</h1>
+      </div>
+      <div class="page-body">
+        <div class="grid-2" style="align-items:start">
+          <!-- Upload Section -->
+          <div>
+            <div class="card mb-3">
+              <h3 class="mb-2">Upload Study Material</h3>
+              <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <div class="upload-icon">📤</div>
+                <p class="font-bold" style="color:var(--text)">Drop files here or click to browse</p>
+                <p class="text-sm text-muted mt-1">PDF, TXT, DOCX, PPTX — Max 20MB</p>
+              </div>
+              <input type="file" id="file-input" accept=".pdf,.txt,.docx,.pptx" style="display:none" onchange="handleFileSelect(event)" />
+
+              <div id="upload-form" class="hidden mt-2">
+                <div class="form-group">
+                  <label class="form-label">Subject (optional)</label>
+                  <input type="text" id="subject-input" class="form-input" placeholder="e.g. Machine Learning, Python..." />
+                </div>
+                <div id="upload-preview" style="display:flex;align-items:center;gap:.75rem;padding:.75rem;background:var(--surface-2);border-radius:var(--radius-sm);margin-bottom:.75rem">
+                  <span id="preview-icon" style="font-size:1.5rem">📄</span>
+                  <div>
+                    <div id="preview-name" class="text-sm font-bold"></div>
+                    <div id="preview-size" class="text-xs text-muted"></div>
+                  </div>
+                </div>
+                <div class="flex gap-1">
+                  <button class="btn btn-primary" id="upload-btn" onclick="uploadFile()">
+                    Upload & Process
+                  </button>
+                  <button class="btn btn-secondary" onclick="cancelUpload()">Cancel</button>
+                </div>
+              </div>
+
+              <div id="upload-progress" class="hidden mt-2">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="spinner"></span>
+                  <span class="text-sm" id="progress-text">Processing document...</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <!-- Summarization -->
+            <div class="card">
+              <h3 class="mb-2">📝 Summarize</h3>
+              <div class="form-group">
+                <label class="form-label">Topic or Document</label>
+                <input type="text" id="summary-topic" class="form-input" placeholder="e.g. Machine Learning, Decision Trees..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Summary Type</label>
+                <select id="summary-type" class="form-select">
+                  <option value="bullet">Bullet Points</option>
+                  <option value="short">Short Summary</option>
+                  <option value="detailed">Detailed Summary</option>
+                  <option value="exam">Exam Revision Notes</option>
+                </select>
+              </div>
+              <button class="btn btn-primary w-full" id="summarize-btn" onclick="generateSummary()">
+                Generate Summary
+              </button>
+              <div id="summary-output" class="hidden summary-output"></div>
+            </div>
+          </div>
+
+          <!-- Documents List -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3>Your Documents</h3>
+              <button class="btn btn-secondary btn-sm" onclick="loadDocuments()">↻ Refresh</button>
+            </div>
+            <div id="documents-list">
+              <div class="empty-state">
+                <div class="empty-icon">📂</div>
+                <h3>No documents yet</h3>
+                <p>Upload your study materials to get started</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('notes');
+      initMobileSidebar();
+      loadDocuments();
+    });
+
+    let selectedFile = null;
+    const typeIcons = { pdf: '📕', txt: '📄', docx: '📝', pptx: '📊' };
+
+    function handleDragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
+    function handleDragLeave() { document.getElementById('upload-zone').classList.remove('drag-over'); }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('upload-zone').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) prepareUpload(file);
+    }
+    function handleFileSelect(e) { if (e.target.files[0]) prepareUpload(e.target.files[0]); }
+
+    function prepareUpload(file) {
+      selectedFile = file;
+      const ext = file.name.split('.').pop().toLowerCase();
+      document.getElementById('preview-icon').textContent = typeIcons[ext] || '📄';
+      document.getElementById('preview-name').textContent = file.name;
+      document.getElementById('preview-size').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+      document.getElementById('upload-form').classList.remove('hidden');
+    }
+
+    function cancelUpload() {
+      selectedFile = null;
+      document.getElementById('upload-form').classList.add('hidden');
+      document.getElementById('file-input').value = '';
+    }
+
+    async function uploadFile() {
+      if (!selectedFile) return;
+      const btn = document.getElementById('upload-btn');
+      const progress = document.getElementById('upload-progress');
+      const fill = document.getElementById('progress-fill');
+      const progressText = document.getElementById('progress-text');
+
+      btn.disabled = true;
+      document.getElementById('upload-form').classList.add('hidden');
+      progress.classList.remove('hidden');
+
+      // Animate progress
+      let pct = 0;
+      const interval = setInterval(() => {
+        pct = Math.min(pct + Math.random() * 15, 85);
+        fill.style.width = pct + '%';
+        if (pct > 30) progressText.textContent = 'Extracting text...';
+        if (pct > 55) progressText.textContent = 'Generating embeddings...';
+        if (pct > 75) progressText.textContent = 'Building search index...';
+      }, 400);
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('subject', document.getElementById('subject-input').value.trim());
+
+      const data = await API.upload('/documents', formData);
+      clearInterval(interval);
+
+      if (data?.success) {
+        fill.style.width = '100%';
+        progressText.textContent = 'Document ready! ✓';
+        showToast(`"${selectedFile.name}" uploaded successfully!`, 'success');
+        setTimeout(() => {
+          progress.classList.add('hidden');
+          fill.style.width = '0%';
+          loadDocuments();
+        }, 1500);
+      } else {
+        progress.classList.add('hidden');
+        showToast(data?.error || 'Upload failed.', 'error');
+        document.getElementById('upload-form').classList.remove('hidden');
+      }
+
+      btn.disabled = false;
+      selectedFile = null;
+      document.getElementById('file-input').value = '';
+    }
+
+    async function loadDocuments() {
+      const data = await API.get('/documents');
+      const container = document.getElementById('documents-list');
+
+      if (!data?.success || !data.documents?.length) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><h3>No documents yet</h3><p>Upload your study materials to get started</p></div>`;
+        return;
+      }
+
+      container.innerHTML = data.documents.map(d => `
+        <div class="doc-card mb-2">
+          <div class="doc-type-icon ${d.file_type}">${typeIcons[d.file_type] || '📄'}</div>
+          <div style="flex:1;min-width:0">
+            <div class="truncate font-bold text-sm">${d.filename}</div>
+            <div class="text-xs text-muted">${d.subject || 'No subject'} · ${d.file_type?.toUpperCase()} · ${new Date(d.upload_date).toLocaleDateString()}</div>
+            <div class="mt-1">
+              <span class="badge ${d.processing_status === 'ready' ? 'badge-success' : d.processing_status === 'failed' ? 'badge-danger' : 'badge-warning'}">
+                ${d.processing_status}
+              </span>
+              ${d.chunk_count ? `<span class="text-xs text-muted ml-1">${d.chunk_count} chunks</span>` : ''}
+            </div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn btn-secondary btn-sm" onclick="askAbout('${d.filename}')">Ask AI</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteDoc('${d.document_id}', '${d.filename}')">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function askAbout(filename) {
+      sessionStorage.setItem('tutor_context', filename);
+      window.location.href = 'tutor.html';
+    }
+
+    async function deleteDoc(id, name) {
+      if (!confirm(`Delete "${name}"? This will remove it from your search index.`)) return;
+      const data = await API.delete(`/documents/${id}`);
+      if (data?.success) {
+        showToast('Document deleted.', 'success');
+        loadDocuments();
+      } else {
+        showToast(data?.error || 'Delete failed.', 'error');
+      }
+    }
+
+    async function generateSummary() {
+      const topic = document.getElementById('summary-topic').value.trim();
+      const type = document.getElementById('summary-type').value;
+      const btn = document.getElementById('summarize-btn');
+      const output = document.getElementById('summary-output');
+
+      if (!topic) { showToast('Please enter a topic.', 'error'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generating...';
+      output.classList.add('hidden');
+
+      const data = await API.post('/summarize', { topic, summary_type: type });
+      btn.disabled = false;
+      btn.innerHTML = 'Generate Summary';
+
+      if (data?.success) {
+        output.classList.remove('hidden');
+        output.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <span class="badge badge-primary">${type.toUpperCase()}</span>
+            <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('summary-text').innerText);showToast('Copied!','success')">📋 Copy</button>
+          </div>
+          <div id="summary-text">${renderMarkdown(data.summary)}</div>
+          ${renderSources(data.sources?.map(s => ({ filename: s })))}
+        `;
+      } else {
+        showToast(data?.error || 'Summarization failed.', 'error');
+      }
+    }
+
+    loadDocuments();
+  </script>
+</body>
+</html>

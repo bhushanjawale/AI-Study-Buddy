@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — AI Study Buddy</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .flashcard-scene { perspective: 1000px; width: 100%; max-width: 560px; height: 280px; margin: 0 auto 1.5rem; cursor: pointer; }
+    .flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.4,0,.2,1); }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem; text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .card-front { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; }
+    .card-back { background: var(--surface); border: 2px solid var(--border); transform: rotateY(180deg); }
+    .card-face .card-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; opacity: .7; margin-bottom: .75rem; }
+    .card-face .card-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; }
+    .card-front .card-text { color: white; }
+    .card-back .card-text { color: var(--text); }
+    .card-hint { font-size: .75rem; opacity: .6; margin-top: .75rem; }
+    .flashcard-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .fc-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); font-size: 1.1rem; cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center; }
+    .fc-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .fc-btn:disabled { opacity: .3; cursor: not-allowed; }
+    .card-counter { font-size: .875rem; font-weight: 600; color: var(--text-2); min-width: 80px; text-align: center; }
+    .status-btns { display: flex; gap: .75rem; justify-content: center; margin-bottom: 1.5rem; }
+    .sets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+    .set-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; cursor: pointer; transition: all var(--transition); }
+    .set-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .set-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .progress-dots { display: flex; gap: .3rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .progress-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: background var(--transition); }
+    .progress-dot.known { background: var(--success); }
+    .progress-dot.review { background: var(--warning); }
+    .progress-dot.current { background: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <h1>🃏 Flashcards</h1>
+        <button class="btn btn-secondary btn-sm" id="back-btn" onclick="showSetsList()" style="display:none">← All Sets</button>
+      </div>
+      <div class="page-body">
+
+        <!-- Generate + Sets View -->
+        <div id="sets-view">
+          <div class="grid-2 mb-3" style="align-items:start">
+            <div class="card">
+              <h3 class="mb-2">Generate Flashcards</h3>
+              <div class="form-group">
+                <label class="form-label">Topic *</label>
+                <input type="text" id="fc-topic" class="form-input" placeholder="e.g. Decision Trees, Python OOP..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Number of Cards</label>
+                <select id="fc-count" class="form-select">
+                  <option value="5">5 cards</option>
+                  <option value="10" selected>10 cards</option>
+                  <option value="15">15 cards</option>
+                  <option value="20">20 cards</option>
+                </select>
+              </div>
+              <div id="fc-alert"></div>
+              <button class="btn btn-primary w-full" id="gen-fc-btn" onclick="generateFlashcards()">
+                Generate from My Notes
+              </button>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3>Your Flashcard Sets</h3>
+                <button class="btn btn-secondary btn-sm" onclick="loadSets()">↻</button>
+              </div>
+              <div id="sets-list">
+                <div class="empty-state"><div class="empty-icon">🃏</div><h3>No flashcard sets yet</h3><p>Generate your first set above</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study View -->
+        <div id="study-view" class="hidden">
+          <div style="max-width:600px;margin:0 auto">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 id="study-topic"></h2>
+                <div class="text-sm text-muted" id="study-stats"></div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="shuffleCards()">🔀 Shuffle</button>
+            </div>
+
+            <div class="progress-dots" id="progress-dots"></div>
+
+            <div class="flashcard-scene" onclick="flipCard()">
+              <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                  <div class="card-label">Question</div>
+                  <div class="card-text" id="card-front-text"></div>
+                  <div class="card-hint">Click to reveal answer</div>
+                </div>
+                <div class="card-face card-back">
+                  <div class="card-label">Answer</div>
+                  <div class="card-text" id="card-back-text"></div>
+                  <div class="card-hint">Click to flip back</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flashcard-controls">
+              <button class="fc-btn" id="fc-prev" onclick="prevCard()">←</button>
+              <div class="card-counter" id="card-counter"></div>
+              <button class="fc-btn" id="fc-next" onclick="nextCard()">→</button>
+            </div>
+
+            <div class="status-btns">
+              <button class="btn btn-danger" onclick="markCard('review')">🔄 Review Again</button>
+              <button class="btn btn-success" onclick="markCard('known')">✅ Got It!</button>
+            </div>
+
+            <div class="card" style="text-align:center">
+              <div class="text-sm text-muted mb-1">Progress</div>
+              <div class="flex gap-3 justify-center">
+                <div><span class="font-bold" id="known-count" style="color:var(--success)">0</span> <span class="text-xs text-muted">Known</span></div>
+                <div><span class="font-bold" id="review-count" style="color:var(--warning)">0</span> <span class="text-xs text-muted">Review</span></div>
+                <div><span class="font-bold" id="unseen-count">0</span> <span class="text-xs text-muted">Unseen</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/app.js"></script>
+  <script>
+    Auth.verifyWithBackend().then(ok => {
+      if (!ok) return;
+      document.getElementById('sidebar-container').innerHTML = buildSidebar('flashcards');
+      initMobileSidebar();
+      const savedTopic = sessionStorage.getItem('flashcard_topic');
+      if (savedTopic) { document.getElementById('fc-topic').value = savedTopic; sessionStorage.removeItem('flashcard_topic'); }
+      loadSets();
+    });
+
+    let cards = [];
+    let currentCard = 0;
+    let cardStatus = {};
+
+    async function generateFlashcards() {
+      const topic = document.getElementById('fc-topic').value.trim();
+      const num = parseInt(document.getElementById('fc-count').value);
+      const btn = document.getElementById('gen-fc-btn');
+      const alert = document.getElementById('fc-alert');
+
+      if (!topic) { alert.innerHTML = '<div class="alert alert-error">Please enter a topic.</div>'; return; }
+      alert.innerHTML = '';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generating...';
+
+      const data = await API.post('/flashcards', { topic, num_cards: num });
+      btn.disabled = false;
+      btn.innerHTML = 'Generate from My Notes';
+
+      if (data?.success) {
+        showToast(`${data.flashcards.flashcards.length} flashcards created!`, 'success');
+        loadSets();
+        startStudy(data.flashcards.topic, data.flashcards.flashcards);
+      } else {
+        alert.innerHTML = `<div class="alert alert-error">${data?.error || 'Generation failed.'}</div>`;
+      }
+    }
+
+    async function loadSets() {
+      const data = await API.get('/flashcards');
+      const container = document.getElementById('sets-list');
+      if (!data?.success || !data.flashcard_sets?.length) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🃏</div><h3>No flashcard sets yet</h3><p>Generate your first set above</p></div>`;
+        return;
+      }
+      container.innerHTML = `<div class="sets-grid">${data.flashcard_sets.map(s => `
+        <div class="set-card" onclick="startStudy('${escS(s.topic)}', ${JSON.stringify(s.cards).replace(/"/g, '&quot;')})">
+          <div class="set-icon">🃏</div>
+          <div class="font-bold text-sm">${s.topic}</div>
+          <div class="text-xs text-muted">${s.cards?.length || 0} cards · ${new Date(s.created_at).toLocaleDateString()}</div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function escS(s) { return (s || '').replace(/'/g, "\\'"); }
+
+    function startStudy(topic, cardList) {
+      cards = cardList;
+      currentCard = 0;
+      cardStatus = {};
+      document.getElementById('sets-view').classList.add('hidden');
+      document.getElementById('study-view').classList.remove('hidden');
+      document.getElementById('back-btn').style.display = 'inline-flex';
+      document.getElementById('study-topic').textContent = `📚 ${topic}`;
+      renderCard();
+    }
+
+    function showSetsList() {
+      document.getElementById('study-view').classList.add('hidden');
+      document.getElementById('sets-view').classList.remove('hidden');
+      document.getElementById('back-btn').style.display = 'none';
+    }
+
+    function renderCard() {
+      if (!cards.length) return;
+      const card = cards[currentCard];
+      document.getElementById('card-front-text').textContent = card.front;
+      document.getElementById('card-back-text').textContent = card.back;
+      document.getElementById('card-counter').textContent = `${currentCard + 1} / ${cards.length}`;
+      document.getElementById('flashcard').classList.remove('flipped');
+
+      // Dots
+      document.getElementById('progress-dots').innerHTML = cards.map((_, i) => {
+        const s = cardStatus[i];
+        const cls = i === currentCard ? 'current' : s === 'known' ? 'known' : s === 'review' ? 'review' : '';
+        return `<div class="progress-dot ${cls}"></div>`;
+      }).join('');
+
+      document.getElementById('fc-prev').disabled = currentCard === 0;
+      document.getElementById('fc-next').disabled = currentCard === cards.length - 1;
+      updateCounts();
+    }
+
+    function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+    function nextCard() { if (currentCard < cards.length - 1) { currentCard++; renderCard(); } }
+    function prevCard() { if (currentCard > 0) { currentCard--; renderCard(); } }
+
+    function markCard(status) {
+      cardStatus[currentCard] = status;
+      updateCounts();
+      renderCard();
+      if (currentCard < cards.length - 1) setTimeout(() => { currentCard++; renderCard(); }, 300);
+      else showToast('You\'ve reviewed all cards! 🎉', 'success');
+    }
+
+    function updateCounts() {
+      const known = Object.values(cardStatus).filter(s => s === 'known').length;
+      const review = Object.values(cardStatus).filter(s => s === 'review').length;
+      document.getElementById('known-count').textContent = known;
+      document.getElementById('review-count').textContent = review;
+      document.getElementById('unseen-count').textContent = cards.length - known - review;
+      document.getElementById('study-stats').textContent = `${cards.length} cards · ${known} known · ${review} to review`;
+    }
+
+    function shuffleCards() {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      currentCard = 0;
+      cardStatus = {};
+      renderCard();
+      showToast('Cards shuffled!', 'info');
+    }
+
+    loadSets();
+  </script>
+</body>
+</html>

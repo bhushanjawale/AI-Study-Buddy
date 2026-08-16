@@ -1,0 +1,284 @@
+PYTHON PROGRAMMING — COMPLETE STUDY NOTES
+==========================================
+
+UNIT 1: INTRODUCTION TO PYTHON
+--------------------------------
+
+Python is a high-level, interpreted, general-purpose programming language created by Guido van Rossum in 1991.
+
+Key Features:
+- Simple and readable syntax
+- Dynamically typed
+- Interpreted language
+- Object-oriented
+- Large standard library
+- Cross-platform
+
+Python Applications:
+- Web development (Django, Flask)
+- Data Science and Machine Learning
+- Automation and scripting
+- Scientific computing
+- Artificial Intelligence
+
+---
+
+UNIT 2: DATA TYPES AND VARIABLES
+----------------------------------
+
+Built-in Data Types:
+- int: Integer numbers (e.g., 42, -10)
+- float: Decimal numbers (e.g., 3.14, -2.5)
+- str: Text strings (e.g., "Hello")
+- bool: Boolean values (True, False)
+- list: Ordered, mutable collection [1, 2, 3]
+- tuple: Ordered, immutable collection (1, 2, 3)
+- dict: Key-value pairs {"name": "Alice", "age": 20}
+- set: Unordered, unique elements {1, 2, 3}
+
+Variable Rules:
+- Must start with a letter or underscore
+- Case-sensitive (name ≠ Name)
+- Cannot use reserved keywords
+
+Type Conversion:
+- int("42") → 42
+- str(42) → "42"
+- float("3.14") → 3.14
+- list((1, 2, 3)) → [1, 2, 3]
+
+---
+
+UNIT 3: LISTS
+--------------
+
+Lists are ordered, mutable sequences.
+
+Creating a list:
+my_list = [1, 2, 3, "hello", True]
+
+Common List Methods:
+- append(x): Add x to end
+- insert(i, x): Insert x at index i
+- remove(x): Remove first occurrence of x
+- pop(i): Remove and return element at index i
+- sort(): Sort in place
+- reverse(): Reverse in place
+- len(list): Return length
+- index(x): Return index of x
+- count(x): Count occurrences of x
+
+List Slicing:
+my_list[start:stop:step]
+my_list[1:4] → elements at index 1, 2, 3
+my_list[::-1] → reversed list
+
+List Comprehension:
+squares = [x**2 for x in range(10)]
+evens = [x for x in range(20) if x % 2 == 0]
+
+---
+
+UNIT 4: DICTIONARIES
+---------------------
+
+Dictionaries store key-value pairs. Keys must be unique and immutable.
+
+Creating a dictionary:
+student = {"name": "Alice", "age": 20, "grade": "A"}
+
+Accessing values:
+student["name"] → "Alice"
+student.get("age", 0) → 20 (with default)
+
+Common Dictionary Methods:
+- keys(): Return all keys
+- values(): Return all values
+- items(): Return key-value pairs
+- update(d): Merge another dictionary
+- pop(key): Remove and return value
+- get(key, default): Get value with default
+
+Dictionary Comprehension:
+squares = {x: x**2 for x in range(5)}
+
+---
+
+UNIT 5: FUNCTIONS
+------------------
+
+Defining functions:
+def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+Function Types:
+- Regular functions: def function_name()
+- Lambda functions: lambda x: x * 2
+- Recursive functions: Function that calls itself
+
+*args and **kwargs:
+- *args: Variable number of positional arguments
+- **kwargs: Variable number of keyword arguments
+
+Example:
+def add(*numbers):
+    return sum(numbers)
+
+Scope:
+- Local scope: Variables inside a function
+- Global scope: Variables outside functions
+- global keyword: Access global variable inside function
+
+---
+
+UNIT 6: OBJECT-ORIENTED PROGRAMMING (OOP)
+-------------------------------------------
+
+Key OOP Concepts:
+1. Class: Blueprint for creating objects
+2. Object: Instance of a class
+3. Encapsulation: Bundling data and methods
+4. Inheritance: Child class inherits from parent class
+5. Polymorphism: Same interface, different implementations
+6. Abstraction: Hiding implementation details
+
+Class Definition:
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def introduce(self):
+        return f"I am {self.name}, age {self.age}"
+
+Inheritance:
+class GraduateStudent(Student):
+    def __init__(self, name, age, thesis):
+        super().__init__(name, age)
+        self.thesis = thesis
+
+Special Methods (Dunder methods):
+- __init__: Constructor
+- __str__: String representation
+- __len__: Length
+- __eq__: Equality comparison
+- __repr__: Official string representation
+
+---
+
+UNIT 7: FILE HANDLING
+----------------------
+
+Opening files:
+with open("file.txt", "r") as f:
+    content = f.read()
+
+File Modes:
+- "r": Read (default)
+- "w": Write (overwrites)
+- "a": Append
+- "rb": Read binary
+- "wb": Write binary
+
+Reading methods:
+- read(): Read entire file
+- readline(): Read one line
+- readlines(): Read all lines as list
+
+Writing:
+with open("output.txt", "w") as f:
+    f.write("Hello, World!\n")
+
+---
+
+UNIT 8: EXCEPTION HANDLING
+----------------------------
+
+try-except structure:
+try:
+    result = 10 / 0
+except ZeroDivisionError as e:
+    print(f"Error: {e}")
+except (TypeError, ValueError) as e:
+    print(f"Type/Value error: {e}")
+else:
+    print("No error occurred")
+finally:
+    print("Always executes")
+
+Common Exceptions:
+- ValueError: Invalid value
+- TypeError: Wrong type
+- IndexError: Index out of range
+- KeyError: Key not found in dictionary
+- FileNotFoundError: File doesn't exist
+- ZeroDivisionError: Division by zero
+- AttributeError: Attribute not found
+
+Raising exceptions:
+raise ValueError("Invalid input")
+
+Custom exceptions:
+class CustomError(Exception):
+    pass
+
+---
+
+UNIT 9: MODULES AND PACKAGES
+------------------------------
+
+Importing modules:
+import math
+from math import sqrt, pi
+import numpy as np  # with alias
+
+Creating a module:
+- Save functions in a .py file
+- Import using the filename (without .py)
+
+Important Standard Library Modules:
+- os: Operating system interface
+- sys: System-specific parameters
+- math: Mathematical functions
+- random: Random number generation
+- datetime: Date and time handling
+- json: JSON encoding/decoding
+- re: Regular expressions
+- collections: Specialized data structures
+
+---
+
+UNIT 10: IMPORTANT PYTHON CONCEPTS
+-------------------------------------
+
+List vs Tuple vs Set vs Dictionary:
+- List: Ordered, mutable, allows duplicates [1, 2, 3]
+- Tuple: Ordered, immutable, allows duplicates (1, 2, 3)
+- Set: Unordered, mutable, no duplicates {1, 2, 3}
+- Dictionary: Key-value pairs, keys unique {"a": 1}
+
+Mutable vs Immutable:
+- Mutable: list, dict, set (can be changed)
+- Immutable: int, float, str, tuple (cannot be changed)
+
+Generators:
+- Memory-efficient iterators
+- Use yield instead of return
+- Example: def count_up(n): yield from range(n)
+
+Decorators:
+- Functions that modify other functions
+- Use @decorator_name syntax
+
+---
+
+IMPORTANT EXAM TOPICS:
+- Difference between list, tuple, set, and dictionary
+- Mutable vs immutable types
+- OOP concepts with examples
+- Exception handling syntax
+- List comprehension syntax
+- Lambda functions
+- *args and **kwargs
+- File handling modes
+- Difference between deep copy and shallow copy

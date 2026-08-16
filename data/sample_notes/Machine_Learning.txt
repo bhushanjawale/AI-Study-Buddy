@@ -1,0 +1,281 @@
+MACHINE LEARNING — COMPLETE STUDY NOTES
+========================================
+
+UNIT 1: INTRODUCTION TO MACHINE LEARNING
+-----------------------------------------
+
+Definition:
+Machine Learning (ML) is a subset of Artificial Intelligence (AI) that enables computers to learn from data and improve their performance on tasks without being explicitly programmed.
+
+Arthur Samuel (1959) defined ML as: "The field of study that gives computers the ability to learn without being explicitly programmed."
+
+Tom Mitchell (1997) formal definition: "A computer program is said to learn from experience E with respect to some class of tasks T and performance measure P, if its performance at tasks in T, as measured by P, improves with experience E."
+
+Types of Machine Learning:
+1. Supervised Learning
+2. Unsupervised Learning
+3. Reinforcement Learning
+4. Semi-Supervised Learning
+
+---
+
+UNIT 2: SUPERVISED LEARNING
+-----------------------------
+
+Definition:
+Supervised learning is a type of machine learning where the model is trained on labeled data. The algorithm learns a mapping function from input variables (X) to output variables (Y).
+
+Formula: Y = f(X)
+
+The goal is to approximate the mapping function so well that when new input data (X) is provided, the model can predict the output (Y) for that data.
+
+Key Characteristics:
+- Training data includes input-output pairs
+- The model learns from labeled examples
+- Feedback is provided during training
+- Used for prediction and classification tasks
+
+Types of Supervised Learning:
+1. Classification — predicts a category/class label
+   Example: Email spam detection (spam or not spam)
+2. Regression — predicts a continuous numerical value
+   Example: House price prediction
+
+Common Supervised Learning Algorithms:
+- Linear Regression
+- Logistic Regression
+- Decision Trees
+- Random Forest
+- Support Vector Machines (SVM)
+- K-Nearest Neighbors (KNN)
+- Neural Networks
+
+Advantages of Supervised Learning:
+- Clear objective and measurable performance
+- Works well with structured data
+- Easy to understand and interpret
+
+Disadvantages of Supervised Learning:
+- Requires large amounts of labeled data
+- Labeling data is expensive and time-consuming
+- May overfit to training data
+
+---
+
+UNIT 3: UNSUPERVISED LEARNING
+-------------------------------
+
+Definition:
+Unsupervised learning is a type of machine learning where the model is trained on unlabeled data. The algorithm tries to find hidden patterns or intrinsic structures in the input data.
+
+Key Characteristics:
+- No labeled training data
+- Model discovers patterns on its own
+- No feedback during training
+
+Types of Unsupervised Learning:
+1. Clustering — grouping similar data points together
+   Example: Customer segmentation
+2. Dimensionality Reduction — reducing the number of features
+   Example: Principal Component Analysis (PCA)
+3. Association — finding rules that describe large portions of data
+   Example: Market basket analysis
+
+Common Unsupervised Learning Algorithms:
+- K-Means Clustering
+- Hierarchical Clustering
+- DBSCAN
+- Principal Component Analysis (PCA)
+- Autoencoders
+
+---
+
+UNIT 4: REINFORCEMENT LEARNING
+--------------------------------
+
+Definition:
+Reinforcement Learning (RL) is a type of machine learning where an agent learns to make decisions by interacting with an environment to maximize cumulative reward.
+
+Key Components:
+- Agent: The learner or decision maker
+- Environment: What the agent interacts with
+- State: Current situation of the agent
+- Action: What the agent can do
+- Reward: Feedback from the environment
+- Policy: Strategy the agent uses to determine actions
+
+The agent learns through trial and error, receiving rewards for good actions and penalties for bad actions.
+
+Applications:
+- Game playing (AlphaGo, Chess)
+- Robotics
+- Self-driving cars
+- Recommendation systems
+
+---
+
+UNIT 5: DECISION TREES
+------------------------
+
+Definition:
+A Decision Tree is a supervised learning algorithm that uses a tree-like model of decisions. It splits data into subsets based on feature values.
+
+Structure:
+- Root Node: The topmost node representing the entire dataset
+- Internal Nodes: Represent features/attributes
+- Branches: Represent decision rules
+- Leaf Nodes: Represent outcomes/class labels
+
+Key Concepts:
+- Entropy: Measure of impurity or randomness in a dataset
+  Formula: H(S) = -Σ p(i) * log2(p(i))
+- Information Gain: Reduction in entropy after splitting
+  Formula: IG(S, A) = H(S) - Σ (|Sv|/|S|) * H(Sv)
+- Gini Impurity: Alternative to entropy
+  Formula: Gini = 1 - Σ p(i)²
+
+Advantages:
+- Easy to understand and visualize
+- Requires little data preprocessing
+- Can handle both numerical and categorical data
+
+Disadvantages:
+- Prone to overfitting
+- Unstable (small changes in data can change the tree)
+- Biased toward features with more levels
+
+---
+
+UNIT 6: NEURAL NETWORKS
+------------------------
+
+Definition:
+Artificial Neural Networks (ANN) are computing systems inspired by biological neural networks in the human brain. They consist of interconnected nodes (neurons) organized in layers.
+
+Structure:
+- Input Layer: Receives input features
+- Hidden Layers: Process information
+- Output Layer: Produces the final output
+
+Key Concepts:
+- Weights: Parameters that determine the strength of connections
+- Bias: Additional parameter to shift the activation function
+- Activation Function: Introduces non-linearity
+  Common functions: ReLU, Sigmoid, Tanh, Softmax
+- Backpropagation: Algorithm to train neural networks by adjusting weights
+
+Deep Learning:
+Neural networks with many hidden layers are called Deep Neural Networks (DNN). Deep Learning has achieved state-of-the-art results in image recognition, natural language processing, and speech recognition.
+
+---
+
+UNIT 7: MODEL EVALUATION
+--------------------------
+
+Key Metrics for Classification:
+- Accuracy = (TP + TN) / (TP + TN + FP + FN)
+- Precision = TP / (TP + FP)
+- Recall = TP / (TP + FN)
+- F1 Score = 2 * (Precision * Recall) / (Precision + Recall)
+- Confusion Matrix: Table showing TP, TN, FP, FN
+
+Key Metrics for Regression:
+- Mean Absolute Error (MAE)
+- Mean Squared Error (MSE)
+- Root Mean Squared Error (RMSE)
+- R-squared (R²)
+
+Overfitting vs Underfitting:
+- Overfitting: Model performs well on training data but poorly on test data
+- Underfitting: Model performs poorly on both training and test data
+- Solution: Cross-validation, regularization, more data
+
+Cross-Validation:
+- K-Fold Cross-Validation: Split data into K folds, train on K-1, test on 1
+- Helps estimate model performance on unseen data
+
+---
+
+UNIT 8: FEATURE ENGINEERING
+-----------------------------
+
+Definition:
+Feature engineering is the process of using domain knowledge to create, transform, or select features that improve model performance.
+
+Techniques:
+1. Feature Scaling
+   - Normalization: Scale values to [0, 1]
+   - Standardization: Scale to mean=0, std=1
+2. Feature Selection
+   - Remove irrelevant or redundant features
+   - Methods: Filter, Wrapper, Embedded
+3. Feature Extraction
+   - Create new features from existing ones
+   - Example: PCA, polynomial features
+4. Handling Missing Values
+   - Imputation: Fill with mean, median, or mode
+   - Deletion: Remove rows/columns with missing values
+5. Encoding Categorical Variables
+   - One-Hot Encoding
+   - Label Encoding
+
+---
+
+UNIT 9: SUPPORT VECTOR MACHINES (SVM)
+---------------------------------------
+
+Definition:
+SVM is a supervised learning algorithm that finds the optimal hyperplane that best separates classes in the feature space.
+
+Key Concepts:
+- Hyperplane: Decision boundary separating classes
+- Support Vectors: Data points closest to the hyperplane
+- Margin: Distance between the hyperplane and support vectors
+- Kernel Trick: Maps data to higher dimensions for non-linear separation
+  Common kernels: Linear, RBF (Radial Basis Function), Polynomial
+
+Advantages:
+- Effective in high-dimensional spaces
+- Works well with small datasets
+- Robust to outliers
+
+Disadvantages:
+- Slow for large datasets
+- Sensitive to feature scaling
+- Difficult to interpret
+
+---
+
+UNIT 10: RANDOM FOREST
+-----------------------
+
+Definition:
+Random Forest is an ensemble learning method that builds multiple decision trees and combines their predictions.
+
+How it works:
+1. Bootstrap sampling: Create multiple subsets of training data
+2. Build a decision tree for each subset
+3. Use random feature selection at each split
+4. Aggregate predictions (voting for classification, averaging for regression)
+
+Advantages:
+- Reduces overfitting compared to single decision trees
+- Handles missing values well
+- Provides feature importance scores
+
+Disadvantages:
+- Less interpretable than single decision trees
+- Computationally expensive
+- Requires more memory
+
+---
+
+IMPORTANT EXAM TOPICS:
+- Difference between supervised, unsupervised, and reinforcement learning
+- Entropy and Information Gain formulas
+- Bias-Variance tradeoff
+- Overfitting and underfitting solutions
+- Evaluation metrics (Accuracy, Precision, Recall, F1)
+- How backpropagation works
+- SVM kernel trick
+- Random Forest vs Decision Tree

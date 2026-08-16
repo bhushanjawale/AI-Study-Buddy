@@ -1,0 +1,208 @@
+SOFTWARE TESTING — COMPLETE STUDY NOTES
+========================================
+
+UNIT 1: INTRODUCTION TO SOFTWARE TESTING
+------------------------------------------
+
+Definition:
+Software Testing is the process of evaluating and verifying that a software application or system meets the specified requirements and works as expected. It involves executing a program with the intent of finding errors.
+
+Purpose of Testing:
+- Detect defects and bugs
+- Ensure software quality
+- Verify requirements are met
+- Validate software behavior
+- Build confidence in the software
+
+Key Terminology:
+- Error: A human mistake made during development
+- Defect/Bug: An imperfection in the software code
+- Failure: When the software does not perform as expected
+- Test Case: A set of conditions to verify a specific feature
+- Test Suite: A collection of test cases
+
+---
+
+UNIT 2: TYPES OF SOFTWARE TESTING
+------------------------------------
+
+1. UNIT TESTING
+   - Tests individual components or functions in isolation
+   - Performed by developers
+   - Fastest and cheapest type of testing
+   - Tools: JUnit, pytest, NUnit
+
+2. INTEGRATION TESTING
+   - Tests how different modules work together
+   - Approaches: Top-down, Bottom-up, Big Bang, Sandwich
+   - Detects interface defects between modules
+
+3. SYSTEM TESTING
+   - Tests the complete integrated system
+   - Verifies the system meets specified requirements
+   - Performed by QA team
+
+4. ACCEPTANCE TESTING
+   - Validates the system against business requirements
+   - Types: User Acceptance Testing (UAT), Alpha Testing, Beta Testing
+   - Performed by end users or clients
+
+5. REGRESSION TESTING
+   - Re-tests software after changes to ensure existing functionality still works
+   - Important after bug fixes or new feature additions
+
+6. PERFORMANCE TESTING
+   - Tests system performance under load
+   - Types: Load Testing, Stress Testing, Spike Testing, Endurance Testing
+
+7. SECURITY TESTING
+   - Identifies vulnerabilities and security risks
+   - Types: Penetration Testing, Vulnerability Assessment
+
+---
+
+UNIT 3: TESTING APPROACHES
+----------------------------
+
+BLACK BOX TESTING:
+- Tester has no knowledge of internal code structure
+- Tests based on requirements and specifications
+- Focus on inputs and outputs
+- Techniques: Equivalence Partitioning, Boundary Value Analysis
+
+WHITE BOX TESTING (Glass Box Testing):
+- Tester has full knowledge of internal code structure
+- Tests internal logic, paths, and conditions
+- Techniques: Statement Coverage, Branch Coverage, Path Coverage
+
+GREY BOX TESTING:
+- Combination of black box and white box testing
+- Tester has partial knowledge of internal structure
+
+---
+
+UNIT 4: TEST CASE DESIGN TECHNIQUES
+--------------------------------------
+
+1. EQUIVALENCE PARTITIONING
+   - Divides input data into valid and invalid partitions
+   - Tests one value from each partition
+   - Reduces number of test cases
+
+2. BOUNDARY VALUE ANALYSIS (BVA)
+   - Tests values at the boundaries of input ranges
+   - Tests: minimum, minimum+1, maximum-1, maximum
+   - Most defects occur at boundaries
+
+3. DECISION TABLE TESTING
+   - Used when multiple conditions affect the output
+   - Creates a table of all possible combinations
+
+4. STATE TRANSITION TESTING
+   - Tests system behavior when transitioning between states
+   - Used for systems with defined states
+
+5. USE CASE TESTING
+   - Tests based on use case scenarios
+   - Covers end-to-end user workflows
+
+---
+
+UNIT 5: SOFTWARE DEVELOPMENT LIFE CYCLE (SDLC) AND TESTING
+-------------------------------------------------------------
+
+V-Model (Verification and Validation Model):
+- Each development phase has a corresponding testing phase
+- Requirements → Acceptance Testing
+- System Design → System Testing
+- Architecture Design → Integration Testing
+- Module Design → Unit Testing
+
+Agile Testing:
+- Testing is continuous throughout development
+- Test-Driven Development (TDD): Write tests before code
+- Behavior-Driven Development (BDD): Tests written in natural language
+
+---
+
+UNIT 6: TEST MANAGEMENT
+------------------------
+
+Test Plan:
+- Document describing the testing approach
+- Includes: scope, objectives, resources, schedule, risks
+
+Test Metrics:
+- Defect Density: Number of defects per unit of code
+- Test Coverage: Percentage of code covered by tests
+- Defect Removal Efficiency (DRE): Percentage of defects found before release
+
+Defect Life Cycle:
+New → Assigned → Open → Fixed → Retest → Closed
+(or) New → Rejected / Deferred / Duplicate
+
+---
+
+UNIT 7: AUTOMATION TESTING
+----------------------------
+
+Definition:
+Automation testing uses software tools to execute test cases automatically without manual intervention.
+
+When to Automate:
+- Repetitive test cases
+- Regression testing
+- Performance testing
+- Tests that are difficult to perform manually
+
+Popular Automation Tools:
+- Selenium: Web application testing
+- Appium: Mobile application testing
+- JUnit/TestNG: Java unit testing
+- pytest: Python testing
+- Cypress: Modern web testing
+- Postman: API testing
+
+Advantages:
+- Faster execution
+- Reusable test scripts
+- Better test coverage
+- Reduces human error
+
+Disadvantages:
+- High initial setup cost
+- Requires programming skills
+- Maintenance overhead
+
+---
+
+UNIT 8: IMPORTANT TESTING CONCEPTS
+-------------------------------------
+
+Test Coverage Types:
+- Statement Coverage: Every statement executed at least once
+- Branch Coverage: Every branch (true/false) executed
+- Path Coverage: Every possible path through the code executed
+- Function Coverage: Every function called at least once
+
+Mutation Testing:
+- Introduces small changes (mutations) to the code
+- Checks if tests detect the mutations
+- Measures test suite effectiveness
+
+Exploratory Testing:
+- Simultaneous learning, test design, and execution
+- No predefined test cases
+- Relies on tester's creativity and experience
+
+---
+
+IMPORTANT EXAM TOPICS:
+- Difference between verification and validation
+- V-Model diagram and explanation
+- Black box vs White box testing
+- Equivalence partitioning with example
+- Boundary value analysis with example
+- Defect life cycle stages
+- Test-Driven Development (TDD) process
+- Difference between unit, integration, and system testing
